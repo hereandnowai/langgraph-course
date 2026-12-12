@@ -1,0 +1,10 @@
+[project]
+name = "01-ten-concepts"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "langchain>=1.6.0",
+    "langchain-ollama>=1.2.0",
+    "langgraph>=1.3.3",
+    "langgraph-checkpoint-sqlite>=3.2.0",
+]
