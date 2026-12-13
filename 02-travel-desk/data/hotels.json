@@ -1,0 +1,21 @@
+[
+ {"id": "H01", "city": "Lisbon", "name": "Courtyard Garden Rooms", "price_eur": 128, "rating": 4.7, "tags": ["quiet", "breakfast"]},
+ {"id": "H02", "city": "Lisbon", "name": "River Lights Hotel", "price_eur": 142, "rating": 4.5, "tags": ["central", "river view"]},
+ {"id": "H03", "city": "Lisbon", "name": "Yellow Tram Hostel", "price_eur": 45, "rating": 4.1, "tags": ["central"]},
+ {"id": "H04", "city": "Lisbon", "name": "Seven Hills Suites", "price_eur": 210, "rating": 4.8, "tags": ["quiet", "view", "breakfast"]},
+ {"id": "H05", "city": "Porto", "name": "Blue Tile House", "price_eur": 98, "rating": 4.6, "tags": ["quiet", "breakfast"]},
+ {"id": "H06", "city": "Porto", "name": "Riverside Port Inn", "price_eur": 135, "rating": 4.8, "tags": ["central", "river view"]},
+ {"id": "H07", "city": "Porto", "name": "Old Bridge Rooms", "price_eur": 72, "rating": 4.2, "tags": ["central"]},
+ {"id": "H08", "city": "Paris", "name": "Little Garden Hotel", "price_eur": 165, "rating": 4.6, "tags": ["quiet", "breakfast"]},
+ {"id": "H09", "city": "Paris", "name": "Canal Side Rooms", "price_eur": 118, "rating": 4.3, "tags": ["central"]},
+ {"id": "H10", "city": "Paris", "name": "Rooftop Lights Hotel", "price_eur": 245, "rating": 4.7, "tags": ["view", "central"]},
+ {"id": "H11", "city": "Rome", "name": "Lemon Tree Court", "price_eur": 139, "rating": 4.6, "tags": ["quiet", "breakfast"]},
+ {"id": "H12", "city": "Rome", "name": "Fountain Square Hotel", "price_eur": 188, "rating": 4.5, "tags": ["central", "river view"]},
+ {"id": "H13", "city": "Rome", "name": "Seven Arches Hostel", "price_eur": 52, "rating": 4.0, "tags": ["central"]},
+ {"id": "H14", "city": "Barcelona", "name": "Palm Patio Hotel", "price_eur": 149, "rating": 4.5, "tags": ["quiet", "pool"]},
+ {"id": "H15", "city": "Barcelona", "name": "Beach Line Rooms", "price_eur": 132, "rating": 4.2, "tags": ["view", "family"]},
+ {"id": "H16", "city": "Barcelona", "name": "Gothic Lane Inn", "price_eur": 96, "rating": 4.3, "tags": ["central"]},
+ {"id": "H17", "city": "Tokyo", "name": "Quiet Bamboo Ryokan", "price_eur": 155, "rating": 4.8, "tags": ["quiet", "breakfast"]},
+ {"id": "H18", "city": "Tokyo", "name": "Neon Tower Hotel", "price_eur": 120, "rating": 4.3, "tags": ["central", "river view"]},
+ {"id": "H19", "city": "Tokyo", "name": "Capsule Corner", "price_eur": 38, "rating": 4.0, "tags": ["central"]}
+]

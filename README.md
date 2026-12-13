@@ -3,6 +3,7 @@
 Free code for the video course: LangGraph, explained simply, then used in a real project. MIT license.
 
 - [Video 1 of 2: the ten concepts](01-ten-concepts/): one tiny program per concept, with a comment on every line
+- [Video 2 of 2: the travel desk](02-travel-desk/): Caramel AI, a multi-agent project that uses all ten concepts, with a chat page and tests
 
 ## Run it (Mac, Linux, Windows)
 

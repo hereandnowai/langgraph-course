@@ -1,0 +1,73 @@
+<!doctype html><!-- File 9 of 10: the chat screen, one small web page -->
+<html lang="en"><!-- the page, in English -->
+<head><meta charset="utf-8"><title>Caramel AI travel desk</title></head><!-- the tab's title -->
+<style>/* the look */
+body { font: 16px system-ui, sans-serif; max-width: 760px; margin: 2rem auto; } /* a column */
+#chat { white-space: pre-wrap; } /* keep the line breaks inside messages */
+.msg { padding: .6rem .9rem; border-radius: 12px; margin: .5rem 0; } /* a chat bubble */
+.you { background: #0f172a; color: #fff; margin-left: 25%; } /* your messages, on the right */
+.ai { background: #fffbea; border: 1px solid #fde68a; margin-right: 15%; } /* Caramel AI */
+.step { color: #64748b; font-size: 14px; margin: .15rem 1rem; } /* the live steps, small and gray */
+button { margin: .6rem .4rem 0 0; padding: .5rem 1rem; border: 0; border-radius: 8px; } /* buttons */
+.ok { background: #16a34a; color: #fff; } .no { background: #e2e8f0; } /* green, gray */
+</style><!-- end of the look -->
+<body><!-- what you see -->
+<h2>Caramel AI · travel desk</h2><!-- the title -->
+<div id="chat"></div><!-- the messages appear here -->
+<form id="form"><input id="text" size="60" placeholder="Where would you like to go?"><!-- type -->
+<button class="ok">Send</button><!-- and send -->
+<button type="button" class="no" id="fresh">New chat</button></form><!-- a new conversation -->
+<script>
+const thread = localStorage.thread || (localStorage.thread = crypto.randomUUID()); // our chat
+const chat = document.getElementById("chat"); // the message area
+
+function add(kind, text) { // adds one line to the chat and returns it
+  const div = document.createElement("div"); // a new block
+  div.className = kind; div.textContent = text; // its look and its text
+  chat.append(div); return div; // shown at the bottom
+}
+
+async function send(path, text, ask = "") { // sends text, then reads the live stream line by line
+  const body = JSON.stringify({ thread, text, ask }); // what the server expects
+  const headers = { "Content-Type": "application/json" }; // we send JSON
+  const res = await fetch(path, { method: "POST", headers, body }); // post it
+  const reader = res.body.getReader(), decoder = new TextDecoder(); // read as it arrives
+  let buffer = "", bubble = null; // text not used yet, and the bubble being written
+  for (;;) { // until the stream ends
+    const { value, done } = await reader.read(); if (done) break; // the next piece, if any
+    buffer += decoder.decode(value, { stream: true }); // add it to what we have
+    let end; while ((end = buffer.indexOf("\n")) >= 0) { // every complete line...
+      const e = JSON.parse(buffer.slice(0, end)); buffer = buffer.slice(end + 1); // ...is an event
+      if (e.kind === "step") add("step", "• " + e.text); // a live step
+      else if (e.kind === "token") (bubble ||= add("msg ai", "")).textContent += e.text; // words
+      else if (e.kind === "approval") ask(e.text, e.ask); // the human check, with its id
+      else if (!bubble || e.kind === "error") add("msg ai", e.text); // the final answer
+    }
+  }
+}
+
+function ask(question, id) { // shows the question with an Approve and a Reject button
+  const box = add("msg ai", question + "\n"); // the question
+  const choices = [["Approve", "approve", "ok"], ["Reject", "reject", "no"]]; // label, word, look
+  for (const [label, word, look] of choices) { // one button each
+    const b = document.createElement("button"); b.textContent = label; b.className = look; // new
+    b.onclick = () => { // when it is clicked
+      box.querySelectorAll("button").forEach((x) => (x.disabled = true)); // answer only once
+      add("msg you", label); send("/approve", word, id); // show the choice, answer this question
+    };
+    box.append(b); // put the button in the box
+  }
+}
+
+document.getElementById("form").onsubmit = (ev) => { // when you press Send
+  ev.preventDefault(); const t = text.value.trim(); if (!t) return; // ignore empty messages
+  chat.querySelectorAll("button").forEach((x) => (x.disabled = true)); // older questions: closed
+  add("msg you", t); text.value = ""; send("/chat", t); // show it, clear the box, send it
+};
+document.getElementById("fresh").onclick = () => { // the New chat button
+  localStorage.thread = crypto.randomUUID(); location.reload(); // a new id, a fresh page
+};
+fetch("/pending/" + thread).then((r) => r.json()).then((p) => p.question && ask(p.question, p.ask));
+</script><!-- the last line: after a restart, a booking that is still waiting comes back -->
+</body><!-- end of what you see -->
+</html><!-- end of the page -->

@@ -1,0 +1,307 @@
+# Real runs, 13 Dec 2026, on an Apple M4 Max laptop (128 GB, macOS), Ollama 0.40 with qwen3.5:4b, reasoning off;
+# langgraph 1.3.3, langchain 1.6.0, langchain-ollama 1.2.0, langgraph-checkpoint-sqlite 3.2.0. Ollama used the GPU (its default here),
+# except in the last section, which is a CPU-only run of the same request.
+
+# Chat runs: the page's requests sent to `uv run app.py` (POST /chat, POST /approve with the question's id, GET /pending);
+# each line below is one streamed event (NDJSON). The times are wall-clock times of the whole request.
+
+=== uv sync (fresh copy of the folder)
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+Resolved 57 packages in 2ms
+Prepared 54 packages in 2.35s
+Installed 54 packages in 131ms
+ + aiosqlite==0.22.1
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + distro==1.9.0
+ + fastapi==0.168.0
+ + h11==0.16.0
+ + httpcore==1.0.9
+ + httpcore2==2.18.1
+ + httpx==0.29.0
+ + httpx2==2.18.1
+ + idna==3.22
+ + iniconfig==2.3.1
+ + jsonpatch==1.48
+ + jsonpointer==3.12
+ + langchain==1.6.0
+ + langchain-core==1.9.4
+ + langchain-ollama==1.2.0
+ + langchain-protocol==0.0.22
+ + langgraph==1.3.3
+ + langgraph-checkpoint==4.3.2
+ + langgraph-checkpoint-sqlite==3.2.0
+ + langgraph-prebuilt==1.1.3
+ + langgraph-sdk==0.4.17
+ + langsmith==0.16.12
+ + meteorjson==3.13.0
+ + ollama==0.6.5
+ + opentelemetry-api==1.46.1
+ + ormsgpack==1.13.1
+ + packaging==26.4
+ + pluggy==1.7.0
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pytest==9.2.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + requests-toolbelt==1.0.0
+ + sniffio==1.3.1
+ + sqlite-vec==0.1.9
+ + starlette==1.10.0
+ + tenacity==9.2.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.0
+ + uuid-utils==0.20.0
+ + uvicorn==0.56.0
+ + websockets==17.4
+ + xxhash==4.1.0
+ + zstandard==0.26.0
+
+=== ollama pull qwen3.5:4b (model already downloaded)
+pulling manifest
+writing manifest
+success
+
+=== uv run app.py
+INFO:     Started server process [36256]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+
+=== chat 1 (thread emma-1): Hi, I am Emma. Please book me 3 nights in Lisbon from December 20, under 150 euros a night. I like quiet places.
+  step: supervisor: book Lisbon
+  step: hotel agent calls find_hotels
+  step: weather agent calls get_weather
+  step: hotel agent done
+  step: weather agent done
+  [plan, streamed word by word] The weather in Lisbon from December 20th to 23rd will be cloudy with temperatures around 15 degrees and low rain chances. The suggested hotel is Courtyard Garden Rooms at 128 euros per night, which offers a quiet atmosphere and includes breakfast.
+  step: plan done
+  approval: Book Courtyard Garden Rooms in Lisbon, 3 nights from 2026-12-20, for 384 euros?  (id e554bff8...)
+  (5.4 s)
+
+=== the server is stopped while the booking waits, then started again; GET /pending/emma-1
+{"question": "Book Courtyard Garden Rooms in Lisbon, 3 nights from 2026-12-20, for 384 euros?", "ask": "e554bff8f8856c17a12fc9e495d01309"}
+
+=== Approve (after the restart)
+  step: approval done
+  step: book done
+  reply: Booked! Booking CA-126CD2. Your confirmation email is in the outbox.
+  (0.0 s)
+
+=== Approve again (a second click, from an old tab)
+  reply: Nothing is waiting for approval.
+  (0.0 s)
+
+=== chat 1, next message (same thread emma-1, after the booking): Now book Porto too, 2 nights from December 23.
+  step: supervisor: book Porto
+  step: hotel agent calls find_hotels
+  step: weather agent calls get_weather
+  step: hotel agent done
+  step: weather agent done
+  [plan, streamed word by word] Expect fog, rain, and cloudy skies with temperatures ranging from 12.5 to 14.1 degrees Celsius over your stay in Porto. The Blue Tile House is the recommended option at 98 euros per night, featuring a high 4.6 rating and explicitly listed as quiet.
+  step: plan done
+  approval: Book Blue Tile House in Porto, 2 nights from 2026-12-23, for 196 euros?  (id 5463d56d...)
+  (5.6 s)
+
+=== Reject
+  step: approval done
+  step: cancel done
+  reply: No problem. Nothing was booked and no email was sent.
+  (0.0 s)
+
+=== chat 2 (thread emma-2, a new conversation, Emma): Now book Porto too, 2 nights from December 23.
+  step: supervisor: book Porto
+  step: hotel agent calls find_hotels
+  step: weather agent calls get_weather
+  step: hotel agent done
+  step: weather agent done
+  [plan, streamed word by word] Expect fog, rain, and cloudy skies with temperatures ranging from 12.5 to 14.1 degrees Celsius over your stay in Porto. The Blue Tile House is the recommended option at 98 euros per night, featuring a high 4.6 rating and explicitly listed as quiet.
+  step: plan done
+  approval: Book Blue Tile House in Porto, 2 nights from 2026-12-23, for 196 euros?  (id 1d594f45...)
+  (6.5 s)
+
+=== Reject
+  step: approval done
+  step: cancel done
+  reply: No problem. Nothing was booked and no email was sent.
+  (0.0 s)
+
+=== the same message from a traveler with no memory yet (thread noah-1, traveler noah): Now book Porto too, 2 nights from December 23.
+  step: supervisor: book Porto
+  step: hotel agent calls find_hotels
+  step: weather agent calls get_weather
+  step: hotel agent done
+  step: weather agent done
+  [plan, streamed word by word] Expect fog, rain at 12.9 C on day one, followed by cloudy skies with temperatures of 12.5 C and 14.1 C over the next two days. The suggested hotel is The Riverside Port Inn, which has a 4.8 rating and offers a central location with river views.
+  step: plan done
+  approval: Book Riverside Port Inn in Porto, 2 nights from 2026-12-23, for 270 euros?  (id 270f7f02...)
+  (6.7 s)
+
+=== Reject
+  step: approval done
+  step: cancel done
+  reply: No problem. Nothing was booked and no email was sent.
+  (0.0 s)
+
+=== chat 3 (thread emma-3): Can you book me a hotel?
+  step: supervisor: book
+  step: clarify done
+  reply: Happy to help! Which city, which date, and how many nights?
+  (0.7 s)
+
+=== chat 3, next message: Rome, 2 nights from December 21.
+  step: supervisor: book Rome
+  step: hotel agent calls find_hotels
+  step: weather agent calls get_weather
+  step: hotel agent done
+  step: weather agent done
+  [plan, streamed word by word] Expect rain or showers at 12.7 C with a 73% chance on the first day, followed by mostly clear skies at 10.6 C with a 33% chance on the second day. The suggested hotel is the Lemon Tree Court at 139 euros per night, which offers a quiet atmosphere and includes breakfast.
+  step: plan done
+  approval: Book Lemon Tree Court in Rome, 2 nights from 2026-12-21, for 278 euros?  (id 9dcd02e9...)
+  (12.4 s)
+
+=== Approve
+  step: approval done
+  step: book done
+  reply: Booked! Booking CA-21DAA1. Your confirmation email is in the outbox.
+  (0.0 s)
+
+=== chat 4 (thread emma-4): Will it rain in Tokyo tomorrow?
+  step: supervisor: weather Tokyo
+  step: weather agent calls get_weather
+  step: weather agent done
+  step: plan done
+  reply: Tokyo will have rain or showers at 7.3 C with a 100% chance on the first day. The second day is mostly clear at 8.3 C with only a 14% chance of rain.
+  (10.4 s)
+
+=== chat 5 (thread emma-5): Book 2 nights in Paris from December 22.
+  step: supervisor: book Paris
+  step: hotel agent calls find_hotels
+  step: weather agent calls get_weather
+  step: hotel agent done
+  step: weather agent done
+  [plan, streamed word by word] Expect rain or showers at 11.4 C with a 35% chance on the first day, followed by rain or showers at 12.1 C with a 27% chance on the second day. The suggested hotel is The Little Garden Hotel at 165 euros per night with a 4.6 rating. It is explicitly listed as quiet.
+  step: plan done
+  approval: Book Little Garden Hotel in Paris, 2 nights from 2026-12-22, for 330 euros?  (id 8ecf26f4...)
+  (13.6 s)
+
+=== chat 5, next message (the Paris card is still on screen): Sorry, make it Barcelona instead, 2 nights from December 22.
+  step: supervisor: book Barcelona
+  step: hotel agent calls find_hotels
+  step: weather agent calls get_weather
+  step: hotel agent done
+  step: weather agent done
+  [plan, streamed word by word] The weather will be cloudy at 13.9°C with a 7% chance of rain on the first night, then partly cloudy at 16.1°C with 4% rain on the second day. The suggested hotel is The Palm Patio Hotel, which costs 149 euros per night and has a 4.5 rating. It is explicitly listed as quiet.
+  step: plan done
+  approval: Book Palm Patio Hotel in Barcelona, 2 nights from 2026-12-22, for 298 euros?  (id 45c1dbc1...)
+  (12.1 s)
+
+=== Approve, clicked on the old Paris card
+  reply: That question is out of date, so nothing was done.
+  (0.0 s)
+
+=== Reject, on the new card
+  step: approval done
+  step: cancel done
+  reply: No problem. Nothing was booked and no email was sent.
+  (0.0 s)
+
+=== chat 6 (thread emma-6): Book 2 nights in Rome from February 30.
+  step: supervisor: book Rome
+  step: clarify done
+  reply: Happy to help! Which date?
+  (0.9 s)
+
+=== chat 7 (thread emma-7): Book 2 nights in Rome from Dec 20th.
+  step: supervisor: book Rome
+  step: hotel agent calls find_hotels
+  step: weather agent calls get_weather
+  step: hotel agent done
+  step: weather agent done
+  [plan, streamed word by word] Expect rain or showers at 14.9 C with a 76% chance on the first day, followed by mostly clear skies at 10.6 C on the third day. The recommended hotel is the Lemon Tree Court for 139 euros per night, which offers a quiet atmosphere and includes breakfast.
+  step: plan done
+  approval: Book Lemon Tree Court in Rome, 2 nights from 2026-12-20, for 278 euros?  (id ae9c9075...)
+  (11.1 s)
+
+=== long-term memory (store, data/memory.db)
+travelers / emma / wishes: {"likes":"quiet"}
+
+=== the booking database (data/bookings.db)
+('CA-126CD2', 'emma', 'Lisbon', 'Courtyard Garden Rooms', '2026-12-20', 3, 384)
+('CA-21DAA1', 'emma', 'Rome', 'Lemon Tree Court', '2026-12-21', 2, 278)
+
+=== the outbox folder
+CA-126CD2.eml
+CA-21DAA1.eml
+
+=== outbox/CA-126CD2.eml
+To: emma@example.com
+From: caramel-ai@example.com
+Subject: Booking CA-126CD2: Courtyard Garden Rooms, Lisbon
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+MIME-Version: 1.0
+
+Hello Emma,
+
+Your stay at Courtyard Garden Rooms in Lisbon is booked: 3 nights from 2026-12-20, 384 euros.
+
+Caramel AI, the travel desk of HERE AND NOW AI
+
+=== uv run change_mind.py
+First plan: Book Courtyard Garden Rooms in Lisbon, 2 nights from 2026-12-22, for 256 euros?
+ran again: hotel_agent
+ran again: weather_agent
+ran again: plan
+ran again: (paused for approval)
+New plan: Book Blue Tile House in Porto, 2 nights from 2026-12-22, for 196 euros?
+Lisbon save points still kept: 3
+
+=== try it yourself (a new thread): Book 2 nights in Lisbon from December 20, under 100 euros a night.
+  step: supervisor: book Lisbon
+  step: hotel agent calls find_hotels
+  step: weather agent calls get_weather
+  step: hotel agent done
+  step: weather agent done
+  [plan, streamed word by word] The weather will be cloudy with temperatures around 15 degrees Celsius and light rain on the first two days, clearing up slightly by the third day. The best match is the Yellow Tram Hostel in Lisbon for 45 euros a night with a 4.1 rating and a central location.
+  step: plan done
+  approval: Book Yellow Tram Hostel in Lisbon, 2 nights from 2026-12-20, for 90 euros?  (id 54a5cc60...)
+  (11.7 s)
+
+=== uv run pytest -v
+tests/test_desk.py::test_hotels_fit_the_budget_and_the_wishes PASSED     [ 10%]
+tests/test_desk.py::test_no_hotel_is_an_answer_not_a_crash PASSED        [ 20%]
+tests/test_desk.py::test_weather_when_offline_or_too_far_ahead PASSED    [ 30%]
+tests/test_desk.py::test_same_booking_is_saved_once PASSED               [ 40%]
+tests/test_desk.py::test_reject_books_and_sends_nothing PASSED           [ 50%]
+tests/test_desk.py::test_restart_while_waiting_for_approval PASSED       [ 60%]
+tests/test_desk.py::test_requests_are_read_by_code PASSED                [ 70%]
+tests/test_desk.py::test_code_checks_the_budget_and_the_city PASSED      [ 80%]
+tests/test_desk.py::test_wishes_are_remembered_but_not_the_budget PASSED [ 90%]
+tests/test_desk.py::test_an_old_approval_card_cannot_approve_a_new_trip PASSED [100%]
+============================== 10 passed in 0.47s ==============================
+
+=== CPU only: the same Lisbon request with the GPU switched off (a copy of the project with num_gpu=0, num_thread=4, num_ctx=8192
+# in agents.py, served by Ollama's llama.cpp runner, model qwen3.5:4b in its q4_K_M build; everything else unchanged)
+  step: supervisor: book Lisbon
+  step: hotel agent calls find_hotels
+  step: weather agent calls get_weather
+  step: hotel agent done
+  step: weather agent done
+  [plan, streamed word by word] Lisbon will be cloudy with a high of 15.6°C and low rain chances from December 20th to 23rd, improving to clear skies by the third night. The Courtyard Garden Rooms is available at 128 euros per night with a 4.7 rating and is noted as quiet.
+  step: plan done
+  approval: Book Courtyard Garden Rooms in Lisbon, 3 nights from 2026-12-20, for 384 euros?  (id edfd1f55...)
+  (first request, the model loads: 81.4 s; this one, model already loaded: 46.4 s)
+
+ollama ps during the run:
+NAME                 ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              
+qwen3.5:4b-q4_K_M    d8b0f5e9760c    3.9 GB    100% CPU     8192       llamacpp    4 minutes from now    
